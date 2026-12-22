@@ -28,3 +28,40 @@
 .immersive-connection{width:7px;height:7px;border-radius:50%;background:#c69a65;margin:0 5px}
 .immersive-connection.online{background:#46c58a}
 @media(max-width:600px){.immersive-controls{top:auto;bottom:18px;max-width:calc(100vw - 20px);gap:5px;padding:6px}.immersive-control{width:36px;height:36px}.immersive-controls select{max-width:100px;height:36px;font-size:10px}.immersive-pattern{inset:-45%;width:190%;height:190%}}
+
+
+/* Scrollable immersive stage and persistent animation timeline */
+.scrollable-player{position:relative;display:block;min-height:200vh;height:200vh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none;cursor:default;touch-action:pan-y}
+.scrollable-player::-webkit-scrollbar{display:none}
+.immersive-stage{position:sticky;top:0;height:100vh;width:100%;overflow:hidden;background:#080808;isolation:isolate}
+.scroll-track{height:100vh;width:100%;pointer-events:none}
+.immersive-pattern.playing.paused{animation-play-state:paused!important}
+.immersive-pattern.playing{animation-play-state:running}
+.record-dot{width:13px;height:13px;border-radius:50%;background:#e34b4b;display:block}
+.record-stop{width:12px;height:12px;border-radius:2px;background:#e34b4b;display:block}
+.recording-control{outline:1px solid #e34b4b;animation:record-pulse 1.2s ease-in-out infinite}
+.recording-indicator{position:absolute;left:18px;top:18px;z-index:6;display:flex;align-items:center;gap:7px;color:#fff;background:#171717d9;border:1px solid #ffffff30;border-radius:5px;padding:7px 10px;font:10px 'DM Mono',monospace;letter-spacing:1.5px}
+.recording-indicator i{width:7px;height:7px;background:#e34b4b;border-radius:50%;animation:record-pulse 1.2s infinite}
+.immersive-controls button:disabled{opacity:.35;cursor:not-allowed}
+@keyframes record-pulse{50%{opacity:.45}}
+@media(max-width:600px){.immersive-controls{flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 12px)}.immersive-controls select{max-width:85px}}
+
+.recorder-page{position:fixed;inset:0;background:#080808;color:#fff;overflow:hidden}
+.recorder-stage{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:crosshair;background:#080808}
+.recorder-pattern{position:absolute;inset:-100%;width:300%;height:300%;pointer-events:none;will-change:transform;background-color:#080808;background-repeat:repeat}
+.recorder-pattern .pattern-art{width:100%;height:100%;background-repeat:repeat;background-size:180px 180px}.recorder-pattern.organic .pattern-art{background-size:220px 190px,180px 180px}.recorder-pattern.diamond .pattern-art,.recorder-pattern.crosshatch .pattern-art{background-size:180px 180px}.recorder-pattern.concentric .pattern-art{background-size:240px 240px}
+.recorder-hint{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);padding:10px 14px;background:#111d;border:1px solid #ffffff35;border-radius:6px;color:#fff;font:10px 'DM Mono',monospace;letter-spacing:1.2px;white-space:nowrap;pointer-events:none}
+.recorder-toolbar{position:absolute;z-index:4;top:16px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:8px;background:#111d;border:1px solid #ffffff35;border-radius:8px;backdrop-filter:blur(14px)}
+.recorder-toolbar input{height:40px;width:160px;padding:0 10px;color:#fff;background:#ffffff15;border:1px solid #ffffff30;border-radius:5px}
+.recorder-toolbar button{padding:0 12px;width:auto;min-width:42px}
+.recorder-toolbar .play-control{width:auto;color:#111;background:#fff}
+.saved-recording{display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid #ddd}
+.saved-recording small{display:block;color:#888;margin-top:5px}
+@media(max-width:600px){.recorder-toolbar{top:auto;bottom:15px;max-width:calc(100vw - 12px);gap:4px;padding:5px}.recorder-toolbar input{width:100px;height:36px}.recorder-toolbar .immersive-control{height:36px}.recorder-hint{bottom:85px;font-size:8px;letter-spacing:.5px}}
+
+.player-saved-list{position:absolute;z-index:7;top:72px;left:50%;transform:translateX(-50%);width:min(360px,calc(100vw - 24px));max-height:45vh;overflow:auto;padding:10px 12px;background:#111e;border:1px solid #ffffff35;border-radius:8px;color:#fff;backdrop-filter:blur(14px);font:11px 'DM Sans',sans-serif}
+.player-saved-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 2px;border-bottom:1px solid #ffffff20}
+.player-saved-item:last-child{border-bottom:0}
+.player-saved-item button{border:1px solid #ffffff40;border-radius:4px;padding:5px 10px;background:#fff;color:#111;font-size:10px}
+.saved-toggle{width:auto;padding:0 10px;font-size:10px}
+@media(max-width:600px){.player-saved-list{top:auto;bottom:76px}.saved-toggle{font-size:9px;padding:0 7px}}
