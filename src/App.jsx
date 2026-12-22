@@ -38,10 +38,29 @@ function Dashboard(){
  const playerUrl=`/pattern/${pattern}?session=${session}&smooth=${smoothing}&vibration=${vibration}`;
  const controllerUrl=`${window.location.origin}/control/${session}?vibration=${vibration}`;
  const copy=async value=>{try{await navigator.clipboard.writeText(value);}catch{}};
- return <div className="page dashboard-page">
-  <div className="eyebrow">VISUAL MOUSE JIGGLER</div>
-  <section className="hero"><div><h1>A visible mouse<br/><em>movement simulator.</em></h1><p>Make mouse movement visible on your computer with a continuously moving geometric pattern. Pair your phone as a controller, press Play on the PC, and move your finger to guide the on-screen pattern and simulated pointer.</p><div className="hero-buttons"><button className="primary-button" onClick={()=>navigate(playerUrl)}><Play size={16} fill="currentColor"/> Open Pattern Player</button><button className="text-button" onClick={()=>copy(controllerUrl)}><Copy size={15}/> Copy phone link</button></div><div className="connection-note">Visual-only simulation: it does not move your system cursor, send physical mouse input, or prevent your computer from sleeping.</div></div><div className="hero-art"><PatternArt kind={selected.kind}/><div className="art-label"><span>LIVE PATTERN</span><span>{selected.name}</span></div></div></section>
-  <div className="pattern-strip"><span className="eyebrow">PATTERN PREVIEW</span><div className="pattern-picker">{patterns.map(p=><button key={p.id} onClick={()=>setPattern(p.id)} className={pattern===p.id?"pattern-tile active":"pattern-tile"}><PatternArt kind={p.kind}/><span>{p.name}</span></button>)}</div></div>
+ return <div className="dashboard-shell">
+  <Header><span className="header-caption">A VISUAL MOVEMENT STUDIO</span></Header>
+  <main className="page dashboard-page">
+   <section className="hero">
+    <div className="hero-copy">
+     <div className="eyebrow"><span className="eyebrow-dot"/> VISUAL MOUSE JIGGLER · BROWSER EXPERIENCE</div>
+     <h1>Movement you<br/>can <em>see.</em></h1>
+     <p className="hero-lede"><strong>Work From Mouse</strong> is a visual mouse movement simulator. Turn your PC browser into an immersive canvas of moving geometric patterns, then use your phone to guide the on-screen pattern and simulated pointer.</p>
+     <div className="hero-buttons"><button className="primary-button" onClick={()=>navigate(playerUrl)}><Play size={16} fill="currentColor"/> Launch Pattern Player <span className="button-arrow">↗</span></button><button className="text-button" onClick={()=>copy(controllerUrl)}><Copy size={15}/> Copy phone controller link</button></div>
+     <div className="hero-note"><span className="note-icon"><Check size={13}/></span><span>Designed for your browser. No system-level mouse control.</span></div>
+    </div>
+    <div className="hero-visual">
+     <div className="visual-topline"><span>WORK FROM MOUSE / 01</span><span className="visual-live"><i/> LIVE PREVIEW</span></div>
+     <div className="hero-art"><PatternArt kind={selected.kind}/><div className="art-crosshair">+</div><div className="art-label"><span>SELECTED PATTERN</span><span>{selected.name}</span></div></div>
+     <div className="visual-foot"><span>GEOMETRIC MOTION SYSTEM</span><span>01 — 04</span></div>
+    </div>
+   </section>
+   <section className="pattern-section"><div className="section-heading"><div><div className="eyebrow">01 / THE CANVAS</div><h2>Choose your visual rhythm.</h2></div><p>Pick a pattern to preview it, then launch the full-screen player.</p></div>
+    <div className="pattern-picker">{patterns.map((p,i)=><button key={p.id} onClick={()=>setPattern(p.id)} className={pattern===p.id?"pattern-tile active":"pattern-tile"}><div className="tile-index">0{i+1}</div><PatternArt kind={p.kind}/><span><strong>{p.name}</strong><small>{p.detail}</small></span><i className="tile-arrow">↗</i></button>)}</div>
+   </section>
+   <section className="how-section"><div className="eyebrow">02 / TWO SCREENS, ONE SESSION</div><h2>Your phone becomes the controller.</h2><div className="how-grid"><article><span>01</span><h3>Open the player</h3><p>Launch the pattern on your computer in an immersive, full-screen view.</p></article><article><span>02</span><h3>Pair your phone</h3><p>Copy the controller link and open it on your phone using the same session.</p></article><article><span>03</span><h3>Guide the motion</h3><p>Press Play, then touch and move to guide the visible pattern and simulated pointer.</p></article></div></section>
+   <footer className="dashboard-footer"><span>WORK FROM MOUSE</span><span>VISUAL-ONLY · BUILT FOR THE BROWSER</span></footer>
+  </main>
  </div>;
 }
 
