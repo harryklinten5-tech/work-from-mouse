@@ -7,6 +7,7 @@ const patterns=[
  {id:"diamond-grid",name:"Diamond grid",kind:"diamond",detail:"Repeating angular geometry"},
  {id:"concentric",name:"Concentric",kind:"concentric",detail:"Nested optical rings"},
  {id:"crosshatch",name:"Crosshatch",kind:"crosshatch",detail:"Interlocking geometric paths"},
+ {id:"maze-flow",name:"Maze flow",kind:"maze",detail:"Hand-drawn labyrinth lines"},
 ];
 const WS_URL=import.meta.env.VITE_WS_URL||"ws://localhost:8787";
 const makeSession=()=>Math.random().toString(36).slice(2,8).toUpperCase();
