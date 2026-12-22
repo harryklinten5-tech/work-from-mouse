@@ -70,7 +70,8 @@ function Player(){
  const [patternIndex,setPatternIndex]=useState(Math.max(0,patterns.findIndex(p=>p.id===patternId)));
  const pattern=patterns[patternIndex]||patterns[0];
  const [playing,setPlaying]=useState(false);const [cursor,setCursor]=useState({x:50,y:50});const [offset,setOffset]=useState({x:0,y:0});const [smooth,setSmooth]=useState(()=>params.get("smooth")!=="false");const [vibration,setVibration]=useState(()=>params.get("vibration")!=="false");const [motion,setMotion]=useState("random");const [controlsVisible,setControlsVisible]=useState(true);
- const [scrollShift,setScrollShift]=useState(0);
+ const [isTouchDevice,setIsTouchDevice]=useState(false);
+ const touchOrigin=useRef(null);
  const [savedRecordings,setSavedRecordings]=useState(()=>{try{return JSON.parse(localStorage.getItem("wfm-recordings")||"[]").filter(item=>item.patternId===patternId)}catch{return []}});
  const [selectedRecording,setSelectedRecording]=useState("");
  const savedReplayFrame=useRef(0);
@@ -78,7 +79,8 @@ function Player(){
   if(msg.type==="pointer:move"&&playing){setCursor({x:msg.x*100,y:msg.y*100});setOffset({x:(msg.x-.5)*34,y:(msg.y-.5)*34});}
   if(msg.type==="player:state")setPlaying(Boolean(msg.playing));
  });
- useEffect(()=>{if(!controlsVisible)return;const timer=setTimeout(()=>setControlsVisible(false),5000);return()=>clearTimeout(timer);},[controlsVisible]);
+ useEffect(()=>{const query=window.matchMedia("(pointer: coarse)");const update=()=>setIsTouchDevice(query.matches);update();query.addEventListener?.("change",update);return()=>query.removeEventListener?.("change",update);},[]);
+ useEffect(()=>{if(!controlsVisible||isTouchDevice)return;const timer=setTimeout(()=>setControlsVisible(false),5000);return()=>clearTimeout(timer);},[controlsVisible,isTouchDevice]);
  useEffect(()=>{const refresh=()=>{try{const all=JSON.parse(localStorage.getItem("wfm-recordings")||"[]");setSavedRecordings(Array.isArray(all)?all.filter(item=>item.patternId===pattern.id):[]);}catch{setSavedRecordings([]);}};refresh();window.addEventListener("storage",refresh);return()=>window.removeEventListener("storage",refresh);},[pattern.id]);
  useEffect(()=>{setSelectedRecording("");},[pattern.id]);
  const reveal=()=>setControlsVisible(true);
@@ -86,10 +88,12 @@ function Player(){
  const changePattern=e=>{setPatternIndex(Number(e.target.value));reveal();};
  const playSavedRecording=id=>{const item=savedRecordings.find(recording=>recording.id===id);if(!item?.points?.length)return;cancelAnimationFrame(savedReplayFrame.current);let index=0;const origin=performance.now();const tick=()=>{const elapsed=performance.now()-origin;while(index<item.points.length&&item.points[index].t<=elapsed){const point=item.points[index];setOffset(p=>({x:p.x+point.x,y:p.y+point.y}));index++;}if(index<item.points.length)savedReplayFrame.current=requestAnimationFrame(tick);};setPlaying(true);send({type:"player:state",playing:true});savedReplayFrame.current=requestAnimationFrame(tick);reveal();};
  useEffect(()=>()=>cancelAnimationFrame(savedReplayFrame.current),[]);
- const onScroll=e=>setScrollShift(e.currentTarget.scrollTop);
- return <main className="immersive-player scrollable-player" onScroll={onScroll} onPointerMove={reveal} onClick={reveal}>
+ const onWheel=e=>{e.preventDefault();setOffset(p=>({x:p.x-e.deltaX,y:p.y-e.deltaY}));reveal();};
+ const onTouchStart=e=>{const t=e.touches[0];touchOrigin.current={x:t.clientX,y:t.clientY};reveal();};
+ const onTouchMove=e=>{if(!touchOrigin.current)return;const t=e.touches[0];const dx=t.clientX-touchOrigin.current.x,dy=t.clientY-touchOrigin.current.y;touchOrigin.current={x:t.clientX,y:t.clientY};setOffset(p=>({x:p.x+dx,y:p.y+dy}));reveal();};
+ return <main className="immersive-player scrollable-player" onWheel={onWheel} onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={()=>{touchOrigin.current=null;}} onPointerMove={reveal} onClick={reveal}>
   <section className="immersive-stage">
-   <div className={`immersive-pattern ${pattern.kind} playing ${playing?"":"paused"} path-${motion}`} style={{"--move-x":smooth?`${offset.x}px`:"0px","--move-y":smooth?`${offset.y-scrollShift*.35}px`:`${-scrollShift*.35}px`}}><PatternArt kind={pattern.kind}/></div>
+   <div className={`immersive-pattern ${pattern.kind} playing ${playing?"":"paused"} path-${motion}`} style={{"--move-x":smooth?`${offset.x}px`:"0px","--move-y":smooth?`${offset.y}px`:`${offset.y}px`}}><PatternArt kind={pattern.kind}/></div>
    <div className="immersive-cursor" style={{left:`${cursor.x}%`,top:`${cursor.y}%`}}><MousePointer2 size={26}/></div>
    <div className={`immersive-controls ${controlsVisible?"visible":"hidden"}`} onPointerMove={e=>e.stopPropagation()} onClick={e=>e.stopPropagation()}>
     <NavLink to="/" className="immersive-control" aria-label="Back to dashboard" title="Back"><ArrowLeft size={19}/></NavLink>
@@ -104,7 +108,6 @@ function Player(){
    </div>
 
   </section>
-  <div className="scroll-track" aria-hidden="true"/>
  </main>;
 }
 
