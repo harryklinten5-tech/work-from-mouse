@@ -1,8 +1,8 @@
 # Work From Mouse
 
-**Work From Mouse is a visual mouse jiggler and mouse-movement simulator.** It creates continuous, clearly visible movement on your computer screen using repeating geometric patterns and an on-screen simulated pointer.
+**Work From Mouse is a visual mouse jiggler and mouse movement simulator for your browser.** It creates continuous, clearly visible movement inside the Work From Mouse PC player using repeating geometric patterns and an on-screen simulated pointer.
 
-Pair your computer with your phone: the PC displays the moving pattern, and your phone acts as a remote controller. Move your finger on the phone to guide the visible movement on the computer. You can also record custom movement paths and replay them later.
+Pair your computer with your phone: the PC browser displays the moving pattern, and your phone acts as a remote controller. Move your finger on the phone to guide the visible pattern and simulated pointer on the PC page. You can also record custom movement paths and replay them later.
 
 > **Important:** Work From Mouse is a visual-only simulation. It does not move your operating system cursor, send physical mouse or keyboard input, or keep your computer awake. Movement is visible inside the Work From Mouse browser page only.
 
