@@ -28,3 +28,20 @@
 .immersive-connection{width:7px;height:7px;border-radius:50%;background:#c69a65;margin:0 5px}
 .immersive-connection.online{background:#46c58a}
 @media(max-width:600px){.immersive-controls{top:auto;bottom:18px;max-width:calc(100vw - 20px);gap:5px;padding:6px}.immersive-control{width:36px;height:36px}.immersive-controls select{max-width:100px;height:36px;font-size:10px}.immersive-pattern{inset:-45%;width:190%;height:190%}}
+
+
+/* Scrollable immersive stage and persistent animation timeline */
+.scrollable-player{position:relative;display:block;min-height:200vh;height:200vh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none;cursor:default;touch-action:pan-y}
+.scrollable-player::-webkit-scrollbar{display:none}
+.immersive-stage{position:sticky;top:0;height:100vh;width:100%;overflow:hidden;background:#080808;isolation:isolate}
+.scroll-track{height:100vh;width:100%;pointer-events:none}
+.immersive-pattern.playing.paused{animation-play-state:paused!important}
+.immersive-pattern.playing{animation-play-state:running}
+.record-dot{width:13px;height:13px;border-radius:50%;background:#e34b4b;display:block}
+.record-stop{width:12px;height:12px;border-radius:2px;background:#e34b4b;display:block}
+.recording-control{outline:1px solid #e34b4b;animation:record-pulse 1.2s ease-in-out infinite}
+.recording-indicator{position:absolute;left:18px;top:18px;z-index:6;display:flex;align-items:center;gap:7px;color:#fff;background:#171717d9;border:1px solid #ffffff30;border-radius:5px;padding:7px 10px;font:10px 'DM Mono',monospace;letter-spacing:1.5px}
+.recording-indicator i{width:7px;height:7px;background:#e34b4b;border-radius:50%;animation:record-pulse 1.2s infinite}
+.immersive-controls button:disabled{opacity:.35;cursor:not-allowed}
+@keyframes record-pulse{50%{opacity:.45}}
+@media(max-width:600px){.immersive-controls{flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 12px)}.immersive-controls select{max-width:85px}}
