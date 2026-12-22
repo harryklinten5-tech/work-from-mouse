@@ -48,16 +48,27 @@ function Dashboard(){
 
 function Player(){
  const {patternId}=useParams();const [params]=useSearchParams();const sessionId=params.get("session")||"";
- const pattern=patterns.find(p=>p.id===patternId)||patterns[0];
- const [playing,setPlaying]=useState(false);const [cursor,setCursor]=useState({x:50,y:50});const [offset,setOffset]=useState({x:0,y:0});const [smooth,setSmooth]=useState(true);const [vibration,setVibration]=useState(true);const [menu,setMenu]=useState(false);const [motion,setMotion]=useState("random");
- const onMessage=msg=>{if(msg.type==="pointer:move"&&playing){setCursor({x:msg.x*100,y:msg.y*100});setOffset({x:(msg.x-.5)*34,y:(msg.y-.5)*34});}if(msg.type==="player:state")setPlaying(Boolean(msg.playing));};
- const {status,send}=useRelay(sessionId,"display",onMessage);
- const toggle=()=>{const next=!playing;setPlaying(next);send({type:"player:state",playing:next});};
- return <div className="player-page"><Header><div className="player-header-actions"><Status status={status}/><button className="icon-button" onClick={()=>setMenu(v=>!v)}><Settings2 size={16}/></button>{menu&&<div className="control-menu player-menu"><label className="menu-toggle"><span><Vibrate size={15}/> Vibration</span><input type="checkbox" checked={vibration} onChange={e=>setVibration(e.target.checked)}/></label><label className="menu-toggle"><span><Zap size={15}/> Smooth movement</span><input type="checkbox" checked={smooth} onChange={e=>setSmooth(e.target.checked)}/></label><div className="menu-label">Pattern travel path</div><select className="motion-select" value={motion} onChange={e=>setMotion(e.target.value)}><option value="square">Square</option><option value="circle">Circle</option><option value="random">Random</option></select></div>}</div></Header>
- <main className="player-main"><div className="player-title"><NavLink to="/" className="back-link"><ArrowLeft size={14}/> Dashboard</NavLink><div className="eyebrow">PC DISPLAY / SESSION {sessionId||"MISSING"}</div><h1>{pattern.name}<em> in motion.</em></h1><p>Press Play here. Then move your finger on the connected phone to move this pattern and the simulated cursor.</p></div>
- <div className={`player-canvas ${pattern.kind} ${playing?"playing":""} path-${motion}`} style={{"--move-x":smooth?`${offset.x}px`:"0px","--move-y":smooth?`${offset.y}px`:"0px"}}><div className="canvas-pattern"><PatternArt kind={pattern.kind}/></div><div className="sim-cursor" style={{left:`${cursor.x}%`,top:`${cursor.y}%`}}><MousePointer2 size={25}/></div><div className="canvas-caption">VISUAL POINTER SIMULATION · NOT YOUR OS CURSOR</div>{!playing&&<div className="play-overlay"><div className="play-symbol"><Play size={25} fill="currentColor"/></div><h2>Ready when you are.</h2><p>Start the visual experience, then control it from your phone.</p><button className="primary-button" onClick={toggle}><Play size={16} fill="currentColor"/> Play pattern</button></div>}</div>
- <div className="player-bottom"><Status status={status}/><button className="primary-button" onClick={toggle}>{playing?<><Pause size={16}/> Pause</>:<><Play size={16} fill="currentColor"/> Play</>}</button></div>
- </main></div>;
+ const [patternIndex,setPatternIndex]=useState(Math.max(0,patterns.findIndex(p=>p.id===patternId)));
+ const pattern=patterns[patternIndex]||patterns[0];
+ const [playing,setPlaying]=useState(false);const [cursor,setCursor]=useState({x:50,y:50});const [offset,setOffset]=useState({x:0,y:0});const [smooth,setSmooth]=useState(true);const [vibration,setVibration]=useState(true);const [motion,setMotion]=useState("random");const [controlsVisible,setControlsVisible]=useState(true);
+ const {status,send}=useRelay(sessionId,"display",msg=>{if(msg.type==="pointer:move"&&playing){setCursor({x:msg.x*100,y:msg.y*100});setOffset({x:(msg.x-.5)*34,y:(msg.y-.5)*34});}if(msg.type==="player:state")setPlaying(Boolean(msg.playing));});
+ useEffect(()=>{if(!controlsVisible)return;const timer=setTimeout(()=>setControlsVisible(false),5000);return()=>clearTimeout(timer);},[controlsVisible]);
+ const reveal=()=>setControlsVisible(true);
+ const toggle=()=>{const next=!playing;setPlaying(next);send({type:"player:state",playing:next});reveal();};
+ const changePattern=e=>{const index=Number(e.target.value);setPatternIndex(index);reveal();};
+ return <main className="immersive-player" onPointerMove={reveal} onClick={reveal}>
+  <div className={`immersive-pattern ${pattern.kind} ${playing?"playing":""} path-${motion}`} style={{"--move-x":smooth?`${offset.x}px`:"0px","--move-y":smooth?`${offset.y}px`:"0px"}}><PatternArt kind={pattern.kind}/></div>
+  <div className="immersive-cursor" style={{left:`${cursor.x}%`,top:`${cursor.y}%`}}><MousePointer2 size={26}/></div>
+  <div className={`immersive-controls ${controlsVisible?"visible":"hidden"}`} onPointerMove={e=>e.stopPropagation()} onClick={e=>e.stopPropagation()}>
+   <NavLink to="/" className="immersive-control" aria-label="Back to dashboard" title="Back"><ArrowLeft size={19}/></NavLink>
+   <select aria-label="Choose pattern" value={patternIndex} onChange={changePattern}>{patterns.map((p,i)=><option value={i} key={p.id}>{p.name}</option>)}</select>
+   <select aria-label="Pattern movement path" value={motion} onChange={e=>setMotion(e.target.value)}><option value="square">Square</option><option value="circle">Circle</option><option value="random">Random</option></select>
+   <button className="immersive-control play-control" onClick={toggle} aria-label={playing?"Pause":"Play"} title={playing?"Pause":"Play"}>{playing?<Pause size={20}/>:<Play size={20} fill="currentColor"/>}</button>
+   <button className="immersive-control" onClick={()=>setSmooth(v=>!v)} aria-label="Toggle smooth movement" title="Smooth movement"><Zap size={18} color={smooth?"#fff":"#888"}/></button>
+   <button className="immersive-control" onClick={()=>setVibration(v=>!v)} aria-label="Toggle vibration" title="Vibration"><Vibrate size={18} color={vibration?"#fff":"#888"}/></button>
+   <span className={`immersive-connection ${status==="connected"?"online":""}`} title={status}/>
+  </div>
+ </main>;
 }
 
 function Controller(){
