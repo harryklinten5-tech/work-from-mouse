@@ -35,7 +35,7 @@ function Dashboard(){
  const [savedRecordings,setSavedRecordings]=useState(()=>{try{return JSON.parse(localStorage.getItem('wfm-recordings')||'[]')}catch{return []}});
  const [pattern,setPattern]=useState(patterns[0].id);const [vibration,setVibration]=useState(true);const [smoothing,setSmoothing]=useState(true);const [menu,setMenu]=useState(false);const [session,setSession]=useState(makeSession);const navigate=useNavigate();
  const selected=patterns.find(p=>p.id===pattern);
- const playerUrl=`${window.location.origin}/pattern/${pattern}?session=${session}&smooth=${smoothing}&vibration=${vibration}`;
+ const playerUrl=`/pattern/${pattern}?session=${session}&smooth=${smoothing}&vibration=${vibration}`;
  const controllerUrl=`${window.location.origin}/control/${session}?vibration=${vibration}`;
  const copy=async value=>{try{await navigator.clipboard.writeText(value);}catch{}};
  return <div className="page dashboard-page">
