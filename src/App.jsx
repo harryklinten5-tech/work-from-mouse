@@ -52,20 +52,15 @@ function Player(){
  const [patternIndex,setPatternIndex]=useState(Math.max(0,patterns.findIndex(p=>p.id===patternId)));
  const pattern=patterns[patternIndex]||patterns[0];
  const [playing,setPlaying]=useState(false);const [cursor,setCursor]=useState({x:50,y:50});const [offset,setOffset]=useState({x:0,y:0});const [smooth,setSmooth]=useState(true);const [vibration,setVibration]=useState(true);const [motion,setMotion]=useState("random");const [controlsVisible,setControlsVisible]=useState(true);
- const [scrollShift,setScrollShift]=useState(0);const [recording,setRecording]=useState(false);const [recorded,setRecorded]=useState([]);const [replaying,setReplaying]=useState(false);const [savedRecordings,setSavedRecordings]=useState(()=>{try{return JSON.parse(localStorage.getItem("wfm-recordings")||"[]").filter(item=>item.patternId===patternId)}catch{return []}});const [showSaved,setShowSaved]=useState(false);
- const recordingRef=useRef(false);const startedAt=useRef(0);const replayFrame=useRef(0);
+ const [scrollShift,setScrollShift]=useState(0);
  const {status,send}=useRelay(sessionId,"display",msg=>{
-  if(msg.type==="pointer:move"&&playing){const point={x:msg.x,y:msg.y};setCursor({x:msg.x*100,y:msg.y*100});setOffset({x:(msg.x-.5)*34,y:(msg.y-.5)*34});if(recordingRef.current)setRecorded(old=>[...old,{...point,t:performance.now()-startedAt.current}]);}
+  if(msg.type==="pointer:move"&&playing){setCursor({x:msg.x*100,y:msg.y*100});setOffset({x:(msg.x-.5)*34,y:(msg.y-.5)*34});}
   if(msg.type==="player:state")setPlaying(Boolean(msg.playing));
  });
  useEffect(()=>{if(!controlsVisible)return;const timer=setTimeout(()=>setControlsVisible(false),5000);return()=>clearTimeout(timer);},[controlsVisible]);
- useEffect(()=>()=>cancelAnimationFrame(replayFrame.current),[]);
  const reveal=()=>setControlsVisible(true);
  const toggle=()=>{const next=!playing;setPlaying(next);send({type:"player:state",playing:next});reveal();};
  const changePattern=e=>{setPatternIndex(Number(e.target.value));reveal();};
- const startRecording=()=>{cancelAnimationFrame(replayFrame.current);setReplaying(false);setRecorded([]);startedAt.current=performance.now();recordingRef.current=true;setRecording(true);reveal();};
- const stopRecording=()=>{recordingRef.current=false;setRecording(false);reveal();};
- const replay=()=>{if(!recorded.length)return;setPlaying(true);send({type:"player:state",playing:true});setReplaying(true);reveal();const first=recorded[0].t,last=recorded[recorded.length-1].t;const origin=performance.now();const frame=()=>{const elapsed=performance.now()-origin+first;let i=0;while(i<recorded.length-1&&recorded[i+1].t<elapsed)i++;const a=recorded[i],b=recorded[Math.min(i+1,recorded.length-1)],ratio=b.t===a.t?0:Math.min(1,(elapsed-a.t)/(b.t-a.t));const x=a.x+(b.x-a.x)*ratio,y=a.y+(b.y-a.y)*ratio;setCursor({x:x*100,y:y*100});setOffset({x:(x-.5)*34,y:(y-.5)*34});if(elapsed<last){replayFrame.current=requestAnimationFrame(frame);}else{setReplaying(false);}};replayFrame.current=requestAnimationFrame(frame);};
  const onScroll=e=>setScrollShift(e.currentTarget.scrollTop);
  return <main className="immersive-player scrollable-player" onScroll={onScroll} onPointerMove={reveal} onClick={reveal}>
   <section className="immersive-stage">
@@ -76,13 +71,12 @@ function Player(){
     <select aria-label="Choose pattern" value={patternIndex} onChange={changePattern}>{patterns.map((p,i)=><option value={i} key={p.id}>{p.name}</option>)}</select>
     <select aria-label="Pattern movement path" value={motion} onChange={e=>setMotion(e.target.value)}><option value="square">Square</option><option value="circle">Circle</option><option value="random">Random</option></select>
     <button className="immersive-control play-control" onClick={toggle} aria-label={playing?"Pause":"Play"} title={playing?"Pause":"Play"}>{playing?<Pause size={20}/>:<Play size={20} fill="currentColor"/>}</button>
-    <button className={`immersive-control ${recording?"recording-control":""}`} onClick={recording?stopRecording:startRecording} aria-label={recording?"Stop recording":"Record simulation"} title={recording?"Stop recording":"Record simulation"}>{recording?<span className="record-stop"/>:<span className="record-dot"/>}</button>
-    <button className="immersive-control" onClick={replay} disabled={!recorded.length||recording||replaying} aria-label="Replay recording" title="Replay recording"><Play size={17}/></button><button className="immersive-control saved-toggle" onClick={()=>{try{setSavedRecordings(JSON.parse(localStorage.getItem("wfm-recordings")||"[]").filter(item=>item.patternId===patternId))}catch{setSavedRecordings([])}setShowSaved(v=>!v);reveal()}} title="Saved recordings">Saved ({savedRecordings.length})</button>
+
     <button className="immersive-control" onClick={()=>setSmooth(v=>!v)} aria-label="Toggle smooth movement" title="Smooth movement"><Zap size={18} color={smooth?"#fff":"#888"}/></button>
     <button className="immersive-control" onClick={()=>setVibration(v=>!v)} aria-label="Toggle vibration" title="Vibration"><Vibrate size={18} color={vibration?"#fff":"#888"}/></button>
     <span className={`immersive-connection ${status==="connected"?"online":""}`} title={status}/>
    </div>
-   {recording&&<span className="recording-indicator"><i/>REC</span>}{showSaved&&<div className="player-saved-list">{savedRecordings.length?savedRecordings.map(item=><div className="player-saved-item" key={item.id}><span>{item.name}</span><button onClick={()=>{let i=0;const origin=performance.now();const tick=()=>{const elapsed=performance.now()-origin;while(i<item.points.length&&item.points[i].t<=elapsed){const point=item.points[i];setOffset(p=>({x:p.x+point.x,y:p.y+point.y}));i++;}if(i<item.points.length)replayFrame.current=requestAnimationFrame(tick);else setShowSaved(false);};replayFrame.current=requestAnimationFrame(tick);setPlaying(true);send({type:"player:state",playing:true});}}>Play</button></div>):<span>No saved recordings for this pattern.</span>}</div>}
+
   </section>
   <div className="scroll-track" aria-hidden="true"/>
  </main>;
@@ -112,4 +106,4 @@ function Controller(){
  const down=e=>{e.currentTarget.setPointerCapture(e.pointerId);pointer(e);if(vibration&&navigator.vibrate)navigator.vibrate(8);};
  return <div className="controller-page"><Header><Status status={status}/></Header><main className="controller-main"><NavLink to="/" className="back-link"><ArrowLeft size={14}/> Dashboard</NavLink><div className="eyebrow">MOBILE CONTROLLER / {sessionId}</div><h1>Your finger<br/><em>is the pointer.</em></h1><p>Keep this page open. Move your finger in the pad to move the pattern and simulated cursor on the connected computer.</p><div className={`touch-pad ${playing?"active":""}`} onPointerDown={down} onPointerMove={e=>{if(e.buttons||e.pressure>0)pointer(e)}} onPointerUp={()=>{}} onPointerCancel={()=>{}}><div className="touch-pad-grid"/><div className="touch-dot" style={{left:`${last.x*100}%`,top:`${last.y*100}%`}}/><span>TOUCH + MOVE</span></div><div className="controller-state"><span>{playing?"PLAYER IS RUNNING":"WAITING FOR PLAY ON PC"}</span><i className={playing?"online":""}/></div><label className="haptic-toggle"><span><Vibrate size={16}/> Vibration feedback</span><input type="checkbox" checked={vibration} onChange={e=>setVibration(e.target.checked)}/></label><div className="controller-tip">Tip: use the whole pad like a trackpad. Keep both devices connected to the internet.</div></main></div>;
 }
-export default function App(){return <Routes><Route path="/" element={<Dashboard/>}/><Route path="/pattern/:patternId" element={<Player/>}/><Route path="/control/:sessionId" element={<Controller/>}/><Route path="*" element={<Dashboard/>}/></Routes>;}
+export default function App(){return <Routes><Route path="/" element={<Dashboard/>}/><Route path="/pattern/:patternId" element={<Player/>}/><Route path="/control/:sessionId" element={<Controller/>}/><Route path="/record/:patternId" element={<Recorder/>}/><Route path="*" element={<Dashboard/>}/></Routes>;}
