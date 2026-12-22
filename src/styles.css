@@ -45,3 +45,16 @@
 .immersive-controls button:disabled{opacity:.35;cursor:not-allowed}
 @keyframes record-pulse{50%{opacity:.45}}
 @media(max-width:600px){.immersive-controls{flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 12px)}.immersive-controls select{max-width:85px}}
+
+.recorder-page{position:fixed;inset:0;background:#080808;color:#fff;overflow:hidden}
+.recorder-stage{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:crosshair;background:#080808}
+.recorder-pattern{position:absolute;inset:-40%;width:180%;height:180%;pointer-events:none;will-change:transform}
+.recorder-pattern .pattern-art{width:100%;height:100%;background-size:180px 180px}
+.recorder-hint{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);padding:10px 14px;background:#111d;border:1px solid #ffffff35;border-radius:6px;color:#fff;font:10px 'DM Mono',monospace;letter-spacing:1.2px;white-space:nowrap;pointer-events:none}
+.recorder-toolbar{position:absolute;z-index:4;top:16px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:8px;background:#111d;border:1px solid #ffffff35;border-radius:8px;backdrop-filter:blur(14px)}
+.recorder-toolbar input{height:40px;width:160px;padding:0 10px;color:#fff;background:#ffffff15;border:1px solid #ffffff30;border-radius:5px}
+.recorder-toolbar button{padding:0 12px;width:auto;min-width:42px}
+.recorder-toolbar .play-control{width:auto;color:#111;background:#fff}
+.saved-recording{display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid #ddd}
+.saved-recording small{display:block;color:#888;margin-top:5px}
+@media(max-width:600px){.recorder-toolbar{top:auto;bottom:15px;max-width:calc(100vw - 12px);gap:4px;padding:5px}.recorder-toolbar input{width:100px;height:36px}.recorder-toolbar .immersive-control{height:36px}.recorder-hint{bottom:85px;font-size:8px;letter-spacing:.5px}}
