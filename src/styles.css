@@ -58,3 +58,10 @@
 .saved-recording{display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid #ddd}
 .saved-recording small{display:block;color:#888;margin-top:5px}
 @media(max-width:600px){.recorder-toolbar{top:auto;bottom:15px;max-width:calc(100vw - 12px);gap:4px;padding:5px}.recorder-toolbar input{width:100px;height:36px}.recorder-toolbar .immersive-control{height:36px}.recorder-hint{bottom:85px;font-size:8px;letter-spacing:.5px}}
+
+.player-saved-list{position:absolute;z-index:7;top:72px;left:50%;transform:translateX(-50%);width:min(360px,calc(100vw - 24px));max-height:45vh;overflow:auto;padding:10px 12px;background:#111e;border:1px solid #ffffff35;border-radius:8px;color:#fff;backdrop-filter:blur(14px);font:11px 'DM Sans',sans-serif}
+.player-saved-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 2px;border-bottom:1px solid #ffffff20}
+.player-saved-item:last-child{border-bottom:0}
+.player-saved-item button{border:1px solid #ffffff40;border-radius:4px;padding:5px 10px;background:#fff;color:#111;font-size:10px}
+.saved-toggle{width:auto;padding:0 10px;font-size:10px}
+@media(max-width:600px){.player-saved-list{top:auto;bottom:76px}.saved-toggle{font-size:9px;padding:0 7px}}
