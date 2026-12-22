@@ -51,23 +51,39 @@ function Player(){
  const [patternIndex,setPatternIndex]=useState(Math.max(0,patterns.findIndex(p=>p.id===patternId)));
  const pattern=patterns[patternIndex]||patterns[0];
  const [playing,setPlaying]=useState(false);const [cursor,setCursor]=useState({x:50,y:50});const [offset,setOffset]=useState({x:0,y:0});const [smooth,setSmooth]=useState(true);const [vibration,setVibration]=useState(true);const [motion,setMotion]=useState("random");const [controlsVisible,setControlsVisible]=useState(true);
- const {status,send}=useRelay(sessionId,"display",msg=>{if(msg.type==="pointer:move"&&playing){setCursor({x:msg.x*100,y:msg.y*100});setOffset({x:(msg.x-.5)*34,y:(msg.y-.5)*34});}if(msg.type==="player:state")setPlaying(Boolean(msg.playing));});
+ const [scrollShift,setScrollShift]=useState(0);const [recording,setRecording]=useState(false);const [recorded,setRecorded]=useState([]);const [replaying,setReplaying]=useState(false);
+ const recordingRef=useRef(false);const startedAt=useRef(0);const replayFrame=useRef(0);
+ const {status,send}=useRelay(sessionId,"display",msg=>{
+  if(msg.type==="pointer:move"&&playing){const point={x:msg.x,y:msg.y};setCursor({x:msg.x*100,y:msg.y*100});setOffset({x:(msg.x-.5)*34,y:(msg.y-.5)*34});if(recordingRef.current)setRecorded(old=>[...old,{...point,t:performance.now()-startedAt.current}]);}
+  if(msg.type==="player:state")setPlaying(Boolean(msg.playing));
+ });
  useEffect(()=>{if(!controlsVisible)return;const timer=setTimeout(()=>setControlsVisible(false),5000);return()=>clearTimeout(timer);},[controlsVisible]);
+ useEffect(()=>()=>cancelAnimationFrame(replayFrame.current),[]);
  const reveal=()=>setControlsVisible(true);
  const toggle=()=>{const next=!playing;setPlaying(next);send({type:"player:state",playing:next});reveal();};
- const changePattern=e=>{const index=Number(e.target.value);setPatternIndex(index);reveal();};
- return <main className="immersive-player" onPointerMove={reveal} onClick={reveal}>
-  <div className={`immersive-pattern ${pattern.kind} ${playing?"playing":""} path-${motion}`} style={{"--move-x":smooth?`${offset.x}px`:"0px","--move-y":smooth?`${offset.y}px`:"0px"}}><PatternArt kind={pattern.kind}/></div>
-  <div className="immersive-cursor" style={{left:`${cursor.x}%`,top:`${cursor.y}%`}}><MousePointer2 size={26}/></div>
-  <div className={`immersive-controls ${controlsVisible?"visible":"hidden"}`} onPointerMove={e=>e.stopPropagation()} onClick={e=>e.stopPropagation()}>
-   <NavLink to="/" className="immersive-control" aria-label="Back to dashboard" title="Back"><ArrowLeft size={19}/></NavLink>
-   <select aria-label="Choose pattern" value={patternIndex} onChange={changePattern}>{patterns.map((p,i)=><option value={i} key={p.id}>{p.name}</option>)}</select>
-   <select aria-label="Pattern movement path" value={motion} onChange={e=>setMotion(e.target.value)}><option value="square">Square</option><option value="circle">Circle</option><option value="random">Random</option></select>
-   <button className="immersive-control play-control" onClick={toggle} aria-label={playing?"Pause":"Play"} title={playing?"Pause":"Play"}>{playing?<Pause size={20}/>:<Play size={20} fill="currentColor"/>}</button>
-   <button className="immersive-control" onClick={()=>setSmooth(v=>!v)} aria-label="Toggle smooth movement" title="Smooth movement"><Zap size={18} color={smooth?"#fff":"#888"}/></button>
-   <button className="immersive-control" onClick={()=>setVibration(v=>!v)} aria-label="Toggle vibration" title="Vibration"><Vibrate size={18} color={vibration?"#fff":"#888"}/></button>
-   <span className={`immersive-connection ${status==="connected"?"online":""}`} title={status}/>
-  </div>
+ const changePattern=e=>{setPatternIndex(Number(e.target.value));reveal();};
+ const startRecording=()=>{cancelAnimationFrame(replayFrame.current);setReplaying(false);setRecorded([]);startedAt.current=performance.now();recordingRef.current=true;setRecording(true);reveal();};
+ const stopRecording=()=>{recordingRef.current=false;setRecording(false);reveal();};
+ const replay=()=>{if(!recorded.length)return;setPlaying(true);send({type:"player:state",playing:true});setReplaying(true);reveal();const first=recorded[0].t,last=recorded[recorded.length-1].t;const origin=performance.now();const frame=()=>{const elapsed=performance.now()-origin+first;let i=0;while(i<recorded.length-1&&recorded[i+1].t<elapsed)i++;const a=recorded[i],b=recorded[Math.min(i+1,recorded.length-1)],ratio=b.t===a.t?0:Math.min(1,(elapsed-a.t)/(b.t-a.t));const x=a.x+(b.x-a.x)*ratio,y=a.y+(b.y-a.y)*ratio;setCursor({x:x*100,y:y*100});setOffset({x:(x-.5)*34,y:(y-.5)*34});if(elapsed<last){replayFrame.current=requestAnimationFrame(frame);}else{setReplaying(false);}};replayFrame.current=requestAnimationFrame(frame);};
+ const onScroll=e=>setScrollShift(e.currentTarget.scrollTop);
+ return <main className="immersive-player scrollable-player" onScroll={onScroll} onPointerMove={reveal} onClick={reveal}>
+  <section className="immersive-stage">
+   <div className={`immersive-pattern ${pattern.kind} ${playing?"playing":""} path-${motion}`} style={{"--move-x":smooth?`${offset.x}px`:"0px","--move-y":smooth?`${offset.y-scrollShift*.35}px`:`${-scrollShift*.35}px`}}><PatternArt kind={pattern.kind}/></div>
+   <div className="immersive-cursor" style={{left:`${cursor.x}%`,top:`${cursor.y}%`}}><MousePointer2 size={26}/></div>
+   <div className={`immersive-controls ${controlsVisible?"visible":"hidden"}`} onPointerMove={e=>e.stopPropagation()} onClick={e=>e.stopPropagation()}>
+    <NavLink to="/" className="immersive-control" aria-label="Back to dashboard" title="Back"><ArrowLeft size={19}/></NavLink>
+    <select aria-label="Choose pattern" value={patternIndex} onChange={changePattern}>{patterns.map((p,i)=><option value={i} key={p.id}>{p.name}</option>)}</select>
+    <select aria-label="Pattern movement path" value={motion} onChange={e=>setMotion(e.target.value)}><option value="square">Square</option><option value="circle">Circle</option><option value="random">Random</option></select>
+    <button className="immersive-control play-control" onClick={toggle} aria-label={playing?"Pause":"Play"} title={playing?"Pause":"Play"}>{playing?<Pause size={20}/>:<Play size={20} fill="currentColor"/>}</button>
+    <button className={`immersive-control ${recording?"recording-control":""}`} onClick={recording?stopRecording:startRecording} aria-label={recording?"Stop recording":"Record simulation"} title={recording?"Stop recording":"Record simulation"}>{recording?<span className="record-stop"/>:<span className="record-dot"/>}</button>
+    <button className="immersive-control" onClick={replay} disabled={!recorded.length||recording||replaying} aria-label="Replay recording" title="Replay recording"><Play size={17}/></button>
+    <button className="immersive-control" onClick={()=>setSmooth(v=>!v)} aria-label="Toggle smooth movement" title="Smooth movement"><Zap size={18} color={smooth?"#fff":"#888"}/></button>
+    <button className="immersive-control" onClick={()=>setVibration(v=>!v)} aria-label="Toggle vibration" title="Vibration"><Vibrate size={18} color={vibration?"#fff":"#888"}/></button>
+    <span className={`immersive-connection ${status==="connected"?"online":""}`} title={status}/>
+   </div>
+   {recording&&<span className="recording-indicator"><i/>REC</span>}
+  </section>
+  <div className="scroll-track" aria-hidden="true"/>
  </main>;
 }
 
