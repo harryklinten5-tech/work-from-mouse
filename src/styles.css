@@ -65,3 +65,58 @@
 .player-saved-item button{border:1px solid #ffffff40;border-radius:4px;padding:5px 10px;background:#fff;color:#111;font-size:10px}
 .saved-toggle{width:auto;padding:0 10px;font-size:10px}
 @media(max-width:600px){.player-saved-list{top:auto;bottom:76px}.saved-toggle{font-size:9px;padding:0 7px}}
+
+
+/* Full UI audit: consistent focus, contrast, touch targets and responsive layouts */
+:focus-visible{outline:2px solid #777!important;outline-offset:3px}
+button:disabled{opacity:.42;cursor:not-allowed}
+button,select,input{min-height:40px}
+button:active:not(:disabled){transform:translateY(1px)}
+.primary-button,.text-button,.card-action,.pattern-tile,.icon-button,.menu-toggle,.pattern-option{transition:background-color .18s ease,border-color .18s ease,color .18s ease}
+.primary-button:hover{background:#333}
+.text-button:hover,.card-action:hover,.back-link:hover{color:#777}
+.pattern-tile:hover{border-color:#aaa}
+.control-menu{max-height:min(70vh,440px);overflow:auto;border-radius:6px}
+.setup-card{border-radius:6px}
+.saved-recording{align-items:center;flex-wrap:wrap}
+.saved-recording strong{overflow-wrap:anywhere}
+.saved-recording small{font-size:11px}
+.immersive-controls{max-width:calc(100vw - 24px);max-height:calc(100vh - 24px);overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
+.immersive-controls select{min-width:0}
+.immersive-controls .immersive-control{flex:0 0 40px}
+.immersive-controls select:focus-visible,.recorder-toolbar input:focus-visible{outline:2px solid #fff!important;outline-offset:2px}
+.recorder-toolbar{max-width:calc(100vw - 24px);flex-wrap:wrap;justify-content:center}
+.recorder-toolbar input{min-width:0}
+.recorder-hint{max-width:calc(100vw - 28px);text-align:center;white-space:normal;line-height:1.5}
+.touch-pad{user-select:none;-webkit-user-select:none}
+.touch-pad-grid,.touch-dot{pointer-events:none}
+@media(max-width:700px){
+ .page{padding-left:clamp(16px,5vw,24px);padding-right:clamp(16px,5vw,24px)}
+ .hero h1{font-size:clamp(42px,11vw,58px);letter-spacing:-2.8px}
+ .hero-buttons{flex-wrap:wrap;gap:14px}
+ .section-head{align-items:flex-start}
+ .section-head>.primary-button{align-self:flex-start}
+ .setup-card{min-height:205px}
+ .pattern-picker{gap:9px}
+ .pattern-tile .pattern-art{height:72px}
+ .immersive-controls{left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));top:auto;transform:none;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;max-width:none;width:auto}
+ .immersive-controls.hidden{transform:translateY(12px)}
+ .immersive-controls select{flex:0 0 auto;max-width:112px}
+ .immersive-controls .immersive-control{flex:0 0 38px;width:38px;height:38px}
+ .recorder-toolbar{left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));top:auto;transform:none;width:auto;max-width:none;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start}
+ .recorder-toolbar input{flex:1 1 100px;width:100px;min-width:80px}
+ .recorder-toolbar button{flex:0 0 auto}
+ .recorder-hint{bottom:calc(76px + env(safe-area-inset-bottom));font-size:9px}
+ .controller-main{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+}
+@media(max-width:380px){
+ .brand{font-size:15px}
+ .hero h1{font-size:42px}
+ .immersive-controls{gap:4px;padding:5px}
+ .immersive-controls select{max-width:94px;padding:0 6px}
+ .recorder-toolbar{gap:4px;padding:5px}
+ .recorder-toolbar input{min-width:70px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
