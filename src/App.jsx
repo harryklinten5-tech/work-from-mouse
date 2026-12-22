@@ -68,7 +68,7 @@ function Player(){
  const onScroll=e=>setScrollShift(e.currentTarget.scrollTop);
  return <main className="immersive-player scrollable-player" onScroll={onScroll} onPointerMove={reveal} onClick={reveal}>
   <section className="immersive-stage">
-   <div className={`immersive-pattern ${pattern.kind} ${playing?"playing":""} path-${motion}`} style={{"--move-x":smooth?`${offset.x}px`:"0px","--move-y":smooth?`${offset.y-scrollShift*.35}px`:`${-scrollShift*.35}px`}}><PatternArt kind={pattern.kind}/></div>
+   <div className={`immersive-pattern ${pattern.kind} playing ${playing?"":"paused"} path-${motion}`} style={{"--move-x":smooth?`${offset.x}px`:"0px","--move-y":smooth?`${offset.y-scrollShift*.35}px`:`${-scrollShift*.35}px`}}><PatternArt kind={pattern.kind}/></div>
    <div className="immersive-cursor" style={{left:`${cursor.x}%`,top:`${cursor.y}%`}}><MousePointer2 size={26}/></div>
    <div className={`immersive-controls ${controlsVisible?"visible":"hidden"}`} onPointerMove={e=>e.stopPropagation()} onClick={e=>e.stopPropagation()}>
     <NavLink to="/" className="immersive-control" aria-label="Back to dashboard" title="Back"><ArrowLeft size={19}/></NavLink>
