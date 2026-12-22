@@ -36,7 +36,7 @@ function Dashboard(){
  const [pattern,setPattern]=useState(patterns[0].id);const [vibration,setVibration]=useState(true);const [smoothing,setSmoothing]=useState(true);const [menu,setMenu]=useState(false);const [session,setSession]=useState(makeSession);const navigate=useNavigate();
  const selected=patterns.find(p=>p.id===pattern);
  const playerUrl=`${window.location.origin}/pattern/${pattern}?session=${session}&smooth=${smoothing}&vibration=${vibration}`;
- const controllerUrl=`${window.location.origin}/control/${session}`;
+ const controllerUrl=`${window.location.origin}/control/${session}?vibration=${vibration}`;
  const copy=async value=>{try{await navigator.clipboard.writeText(value);}catch{}};
  return <div className="page dashboard-page">
   <div className="eyebrow">A TWO-SCREEN VISUAL EXPERIENCE</div>
@@ -108,7 +108,7 @@ function Recorder(){
 }
 
 function Controller(){
- const {sessionId}=useParams();const [playing,setPlaying]=useState(false);const [vibration,setVibration]=useState(true);const [last,setLast]=useState({x:.5,y:.5});
+ const {sessionId}=useParams();const [params]=useSearchParams();const [playing,setPlaying]=useState(false);const [vibration,setVibration]=useState(()=>params.get("vibration")!=="false");const [last,setLast]=useState({x:.5,y:.5});
  const {status,send}=useRelay(sessionId,"controller",msg=>{if(msg.type==="player:state")setPlaying(Boolean(msg.playing));});
  const pointer=e=>{const r=e.currentTarget.getBoundingClientRect();const x=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));const y=Math.min(1,Math.max(0,(e.clientY-r.top)/r.height));setLast({x,y});if(playing)send({type:"pointer:move",x,y});};
  const down=e=>{e.currentTarget.setPointerCapture(e.pointerId);pointer(e);if(vibration&&navigator.vibrate)navigator.vibrate(8);};
