@@ -53,6 +53,9 @@ function Player(){
  const pattern=patterns[patternIndex]||patterns[0];
  const [playing,setPlaying]=useState(false);const [cursor,setCursor]=useState({x:50,y:50});const [offset,setOffset]=useState({x:0,y:0});const [smooth,setSmooth]=useState(true);const [vibration,setVibration]=useState(true);const [motion,setMotion]=useState("random");const [controlsVisible,setControlsVisible]=useState(true);
  const [scrollShift,setScrollShift]=useState(0);
+ const [savedRecordings,setSavedRecordings]=useState(()=>{try{return JSON.parse(localStorage.getItem("wfm-recordings")||"[]").filter(item=>item.patternId===patternId)}catch{return []}});
+ const [selectedRecording,setSelectedRecording]=useState("");
+ const savedReplayFrame=useRef(0);
  const {status,send}=useRelay(sessionId,"display",msg=>{
   if(msg.type==="pointer:move"&&playing){setCursor({x:msg.x*100,y:msg.y*100});setOffset({x:(msg.x-.5)*34,y:(msg.y-.5)*34});}
   if(msg.type==="player:state")setPlaying(Boolean(msg.playing));
@@ -61,6 +64,7 @@ function Player(){
  const reveal=()=>setControlsVisible(true);
  const toggle=()=>{const next=!playing;setPlaying(next);send({type:"player:state",playing:next});reveal();};
  const changePattern=e=>{setPatternIndex(Number(e.target.value));reveal();};
+ const playSavedRecording=id=>{const item=savedRecordings.find(recording=>recording.id===id);if(!item?.points?.length)return;cancelAnimationFrame(savedReplayFrame.current);setPlaying(true);send({type:"player:state",playing:true});const started=performance.now();let index=0;const first=item.points[0].t;const last=item.points[item.points.length-1].t;const tick=()=>{const elapsed=performance.now()-started+first;while(index<item.points.length&&item.points[index].t<=elapsed){const point=item.points[index];setOffset(p=>({x:p.x+point.x,y:p.y+point.y}));index++;}if(elapsed<last&&index<item.points.length)savedReplayFrame.current=requestAnimationFrame(tick);};savedReplayFrame.current=requestAnimationFrame(tick);reveal();};
  const onScroll=e=>setScrollShift(e.currentTarget.scrollTop);
  return <main className="immersive-player scrollable-player" onScroll={onScroll} onPointerMove={reveal} onClick={reveal}>
   <section className="immersive-stage">
@@ -70,6 +74,7 @@ function Player(){
     <NavLink to="/" className="immersive-control" aria-label="Back to dashboard" title="Back"><ArrowLeft size={19}/></NavLink>
     <select aria-label="Choose pattern" value={patternIndex} onChange={changePattern}>{patterns.map((p,i)=><option value={i} key={p.id}>{p.name}</option>)}</select>
     <select aria-label="Pattern movement path" value={motion} onChange={e=>setMotion(e.target.value)}><option value="square">Square</option><option value="circle">Circle</option><option value="random">Random</option></select>
+    <select aria-label="Saved recordings" value={selectedRecording} onChange={e=>{setSelectedRecording(e.target.value);if(e.target.value)playSavedRecording(e.target.value);}}><option value="">Saved recordings</option>{savedRecordings.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select>
     <button className="immersive-control play-control" onClick={toggle} aria-label={playing?"Pause":"Play"} title={playing?"Pause":"Play"}>{playing?<Pause size={20}/>:<Play size={20} fill="currentColor"/>}</button>
 
     <button className="immersive-control" onClick={()=>setSmooth(v=>!v)} aria-label="Toggle smooth movement" title="Smooth movement"><Zap size={18} color={smooth?"#fff":"#888"}/></button>
