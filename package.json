@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
-    "preview": "vite preview --host 0.0.0.0"
+    "preview": "vite preview --host 0.0.0.0",
+    "relay": "node server/index.js"
   },
   "dependencies": {
     "@vitejs/plugin-react": "latest",
@@ -14,7 +15,8 @@
     "react": "latest",
     "react-dom": "latest",
     "react-router-dom": "latest",
-    "lucide-react": "latest"
+    "lucide-react": "latest",
+    "ws": "^8.18.3"
   },
   "devDependencies": {}
 }
