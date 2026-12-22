@@ -12,9 +12,9 @@
 .immersive-pattern.diamond>.pattern-art{background-size:180px 180px}
 .immersive-pattern.concentric>.pattern-art{background-size:240px 240px}
 .immersive-pattern.crosshatch>.pattern-art{background-size:180px 180px}
-.immersive-pattern.playing.path-square{animation:pattern-square 18s linear infinite}
-.immersive-pattern.playing.path-circle{animation:pattern-circle 22s linear infinite}
-.immersive-pattern.playing.path-random{animation:pattern-random 25s ease-in-out infinite alternate}
+.immersive-pattern.path-square{animation:pattern-square 18s linear infinite}
+.immersive-pattern.path-circle{animation:pattern-circle 22s linear infinite}
+.immersive-pattern.path-random{animation:pattern-random 25s ease-in-out infinite alternate}
 .immersive-pattern.playing{transform:translate(var(--move-x),var(--move-y))}
 .immersive-cursor{position:absolute;z-index:3;color:#fff;filter:drop-shadow(0 2px 3px #000);transform:translate(-2px,-2px);transition:left .08s linear,top .08s linear;pointer-events:none}
 .immersive-controls{position:absolute;z-index:5;top:20px;left:50%;transform:translate(-50%,0);display:flex;align-items:center;gap:8px;padding:8px;background:#111c;border:1px solid #ffffff30;border-radius:9px;backdrop-filter:blur(14px);transition:opacity .25s ease,transform .25s ease;white-space:nowrap}
@@ -35,8 +35,8 @@
 .scrollable-player::-webkit-scrollbar{display:none}
 .immersive-stage{position:sticky;top:0;height:100vh;width:100%;overflow:hidden;background:#080808;isolation:isolate}
 .scroll-track{height:100vh;width:100%;pointer-events:none}
-.immersive-pattern.playing.paused{animation-play-state:paused!important}
-.immersive-pattern.playing{animation-play-state:running}
+.immersive-pattern.paused{animation-play-state:paused!important}
+.immersive-pattern:not(.paused){animation-play-state:running}
 .record-dot{width:13px;height:13px;border-radius:50%;background:#e34b4b;display:block}
 .record-stop{width:12px;height:12px;border-radius:2px;background:#e34b4b;display:block}
 .recording-control{outline:1px solid #e34b4b;animation:record-pulse 1.2s ease-in-out infinite}
