@@ -1,28 +1,41 @@
 # Work From Mouse
 
-A cross-device mouse controller with an interactive black-and-white geometric pattern experience.
+A two-screen visual mouse-movement simulator. Move a finger on your phone and watch a simulated cursor and black-and-white geometric pattern move inside the connected PC browser. It does not move the operating system cursor or control a physical mouse.
 
-## Local development
+## Run locally
+
+Terminal 1 — frontend:
 
 ```bash
 npm install
 npm run dev
 ```
 
-## Deploy to Vercel Hobby
+Terminal 2 — WebSocket relay:
 
-1. Import `harryklinten5-tech/work-from-mouse` into Vercel.
-2. Select the **Hobby** team (`harryklinten5-7301's projects`).
-3. Keep the project root at the repository root.
-4. Use the Vite build settings (also supplied in `vercel.json`): `npm run build` and output directory `dist`.
-5. Deploy the `main` branch for production. Pull requests and feature branches can create preview deployments.
+```bash
+npm run relay
+```
 
-The SPA rewrite in `vercel.json` keeps React Router URLs such as `/pattern/organic-flow` working when opened directly or refreshed.
+The Vite app defaults to `ws://localhost:8787`. Set `VITE_WS_URL` to override it.
 
-## Environment variables
+## How to use
 
-Set `VITE_WS_URL` in Vercel Project Settings when the WebSocket relay is available. It must be a publicly reachable `wss://` URL for production. The current default `ws://localhost:8787` is only for local development; the cross-device mouse relay is not part of this frontend deployment.
+1. Open the app on your computer and choose a pattern.
+2. Open the PC player. It displays a session code in the URL.
+3. Open the matching `/control/SESSION_CODE` URL on your phone (copy the controller link from the dashboard).
+4. Press **Play pattern** on the PC screen.
+5. Touch and move on the phone's controller pad. The PC page moves its simulated cursor and shifts the geometric pattern.
+6. Pause on the PC to stop the simulation.
 
-## Current scope
+The Controls dropdown on the dashboard contains pattern selection, vibration feedback and movement smoothing.
 
-The frontend includes a dashboard, four CSS-generated patterns, an interactive touch canvas, a Controls menu, vibration and smoothing toggles, and a configurable WebSocket connection. Actual cross-device pointer delivery requires the separate relay service and desktop receiver.
+## Deployment
+
+The Vite frontend can be deployed to Vercel Hobby. Configure the build command as `npm run build` and output directory as `dist`. The SPA rewrite in `vercel.json` supports direct React Router URLs.
+
+The WebSocket relay is a persistent Node.js process and must be hosted separately on a service that supports WebSockets (for example, a small Node host). Deploy the `server` folder entrypoint `server/index.js` with `npm run relay`, then set `VITE_WS_URL` in Vercel to its public `wss://` endpoint and redeploy the frontend. Vercel's static frontend deployment alone does not host this persistent relay.
+
+## Relay protocol
+
+Clients join with `{ "type": "session:join", "sessionId": "ABC123", "role": "display" | "controller" }`. The relay forwards controller `pointer:move` coordinates only to the display peer in the same session, and forwards the display `player:state` to the controller. Session IDs are short pairing identifiers, not authentication credentials; do not use this relay for sensitive data.
