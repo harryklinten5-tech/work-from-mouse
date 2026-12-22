@@ -48,8 +48,8 @@
 
 .recorder-page{position:fixed;inset:0;background:#080808;color:#fff;overflow:hidden}
 .recorder-stage{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:crosshair;background:#080808}
-.recorder-pattern{position:absolute;inset:-40%;width:180%;height:180%;pointer-events:none;will-change:transform}
-.recorder-pattern .pattern-art{width:100%;height:100%;background-size:180px 180px}
+.recorder-pattern{position:absolute;inset:-100%;width:300%;height:300%;pointer-events:none;will-change:transform;background-color:#080808;background-repeat:repeat}
+.recorder-pattern .pattern-art{width:100%;height:100%;background-repeat:repeat;background-size:180px 180px}.recorder-pattern.organic .pattern-art{background-size:220px 190px,180px 180px}.recorder-pattern.diamond .pattern-art,.recorder-pattern.crosshatch .pattern-art{background-size:180px 180px}.recorder-pattern.concentric .pattern-art{background-size:240px 240px}
 .recorder-hint{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);padding:10px 14px;background:#111d;border:1px solid #ffffff35;border-radius:6px;color:#fff;font:10px 'DM Mono',monospace;letter-spacing:1.2px;white-space:nowrap;pointer-events:none}
 .recorder-toolbar{position:absolute;z-index:4;top:16px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:8px;background:#111d;border:1px solid #ffffff35;border-radius:8px;backdrop-filter:blur(14px)}
 .recorder-toolbar input{height:40px;width:160px;padding:0 10px;color:#fff;background:#ffffff15;border:1px solid #ffffff30;border-radius:5px}
